@@ -92,6 +92,8 @@ h1 em{text-shadow:none}
 .themes button,.tabs button{box-shadow:inset 0 1px 0 #ffffff66,0 6px 16px #0005;background:color-mix(in srgb,var(--c2) 70%,transparent);border:1px solid #ffffff33}
 .tabs [aria-pressed=true]{background:var(--c5)}
 body.lite .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(135deg,#ffffff26,#ffffff0a),color-mix(in srgb,var(--c1) 72%,transparent)}
+#xmas .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin-inline:auto}
+#xmas .tabs button{padding-inline:6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 #role{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:#000c;backdrop-filter:blur(14px)}
 #role form{width:min(100%,360px);padding:24px;display:flex;flex-direction:column;gap:12px}
@@ -135,7 +137,7 @@ body.lite .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:li
  </div>
 </div>
 </section>
-<section id="xmas" aria-label="Christmas celebration"><div class="row tabs"><button id="tx" aria-pressed="true">Christmas</button><button id="tn" aria-pressed="false">New Year</button></div><h2 class="wish" id="wish">Merry Christmas</h2><p id="wishp">Happy holidays from the whole batch.</p><canvas id="xc" aria-hidden="true"></canvas></section>
+<section id="xmas" aria-label="Festival celebrations"><div class="row tabs"><button id="tx" aria-pressed="true">Christmas</button><button id="tn" aria-pressed="false">New Year</button><button id="tp" aria-pressed="false">Sankranti</button><button id="tv" aria-pressed="false">Valentine’s</button><button id="th" aria-pressed="false">Holi</button><button id="tu" aria-pressed="false">Ugadi</button></div><h2 class="wish" id="wish">Merry Christmas</h2><p id="wishp">Happy holidays from the whole batch.</p><canvas id="xc" aria-hidden="true"></canvas></section>
 </main>
 <footer>Animated glass and soft 3D design in Glacier Blue, Cherry Cola, Pistachio and Lavender.</footer>
 <script src="config.js"></script>
@@ -462,10 +464,72 @@ arrange();if(still){box.hidden=true;ask()}requestAnimationFrame(frame);
 Promise.all([ready,document.fonts?.load('54px Anton').catch(()=>{})]).then(()=>setTheme(theme));
 
 /* christmas finale: snow, tree, santa and fireworks, drawn only while on screen */
-const xc=$('#xc'),xx=xc.getContext('2d');let XW=0,XH=520,onX=false,xr=0,xl=0;
+const xc=$('#xc'),xx=xc.getContext('2d');let XW=0,XH=520,onX=false,xr=0,xl=0,xd=2,xn=0,xs=0;
 const snow=Array.from({length:130},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.4,p:Math.random()*7}));
 let sparks=[],nextFw=0,mode='x',dots=null;
-for(const[id,m,t,p]of[['#tx','x','Merry Christmas','Happy holidays from the whole batch.'],['#tn','n','Happy New Year 2027','New year, same batch, brand new memes.']])$(id).onclick=()=>{mode=m;sparks=[];$('#wish').textContent=t;$('#wishp').textContent=p;$('#tx').setAttribute('aria-pressed',m==='x');$('#tn').setAttribute('aria-pressed',m==='n');if(still)xmas(performance.now())};
+/* festival scenes: soft sprites are cached so glows stay cheap on phones */
+const FEST={p:['Happy Sankranti','Gaali patalu, pongali, full family sandadi.'],v:["Happy Valentine's Day",'Single aina parledu, ee batch ne mana love.'],h:['Happy Holi','Rangulu chalandi, friendship penchandi.'],u:['Happy Ugadi','Kotha samvatsaram, shadruchula pachadi, kotha memes.']};
+const soft={};
+function glow(x,y,r,col,a=1){let s=soft[col];if(!s){s=soft[col]=document.createElement('canvas');s.width=s.height=128;const c=s.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,col);g.addColorStop(.45,col+'99');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(0,0,128,128)}xx.globalAlpha=a;xx.drawImage(s,x-r,y-r,r*2,r*2);xx.globalAlpha=1}
+const oval=(x,y,a,b,col,r=0)=>{xx.fillStyle=col;xx.beginPath();xx.ellipse(x,y,a,b,r,0,7);xx.fill()};
+const line=(col,w,f)=>{xx.strokeStyle=col;xx.lineWidth=w;xx.lineCap='round';xx.beginPath();f();xx.stroke()};
+const sky=(...c)=>{const g=xx.createLinearGradient(0,0,0,XH);c.forEach((v,i)=>g.addColorStop(i/(c.length-1),v));xx.fillStyle=g;xx.fillRect(0,0,XW,XH)};
+const shade=(x,y,r,a,b)=>{const g=xx.createRadialGradient(x-r*.4,y-r*.4,r*.1,x,y,r*1.15);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+function petals(t,cols,n){snow.slice(0,n).forEach((f,i)=>{const y=((f.y+t*.000022*(1+f.r/3))%1)*XH,x=(f.x*XW+Math.sin(t/800+f.p)*30+XW)%XW;oval(x,y,3+f.r*1.6,(2+f.r)*Math.abs(Math.sin(t/300+f.p))+.6,cols[i%cols.length],t/900+f.p)})}
+function sankranti(t,W){const cx=W/2;sky('#3b2a7a','#e8607a','#ffb35c','#ffe3a3');
+ glow(W*.76,200,150,'#ffd56b',.9);disc(W*.76,200,42,'#fff3c4');
+ ['#e0263f','#2457d6','#0f9d58','#8b2bd9','#ff7a00'].forEach((c,i)=>{const x=W*(.12+i*.19)+Math.sin(t/1100+i*2)*22,y=75+(i%3)*55+Math.sin(t/800+i)*14,a=Math.sin(t/700+i)*.25;
+  line('#ffffff88',1,()=>{xx.moveTo(x,y+26);xx.quadraticCurveTo(x+(cx-x)*.2,y+160,cx+(x-cx)*.5,400)});
+  xx.save();xx.translate(x,y);xx.rotate(a);poly(c,[0,-30,24,0,0,30]);poly('#ffd56b',[0,-30,-24,0,0,30]);line('#4a2a10',1.5,()=>{xx.moveTo(0,-30);xx.lineTo(0,30);xx.moveTo(-24,0);xx.quadraticCurveTo(0,-20,24,0)});
+  line(c,2.5,()=>{xx.moveTo(0,30);for(let k=1;k<9;k++)xx.lineTo(Math.sin(t/180+k+i)*k,30+k*7)});xx.restore()});
+ oval(W*.2,450,W*.55,70,'#3f7d32');oval(W*.85,465,W*.55,75,'#2f6a2a');xx.fillStyle='#9a5b34';xx.fillRect(0,440,W,80);
+ for(const s of[-1,1])for(let k=0;k<3;k++){const x=cx+s*(100+k*15),sw=Math.sin(t/900+k)*6;line('#7a8f2a',7,()=>{xx.moveTo(x,460);xx.quadraticCurveTo(x+s*8,380,x+s*14+sw,290+k*18)});for(let j=0;j<4;j++)line('#4f9a34',3,()=>{const y=300+k*18;xx.moveTo(x+s*14+sw,y);xx.quadraticCurveTo(x+sw+(j-1.5)*30,y-45,x+sw+(j-1.5)*48,y-5)})}
+ /* muggu */
+ for(let r=1;r<4;r++)for(let i=0;i<r*12;i++){const a=i/(r*12)*6.283+t/6000*(r%2?1:-1);disc(cx+Math.cos(a)*r*42,480+Math.sin(a)*r*11,2.4,r%2?'#fff':'#ffd56b')}
+ /* fire and pongal pot */
+ for(const s of[-1,0,1]){const h=34+Math.sin(t/90+s*3)*9;glow(cx+s*24,440,38,'#ff7a00',.8);poly('#ffb020',[cx+s*24-11,455,cx+s*24+Math.sin(t/130+s)*5,455-h,cx+s*24+11,455])}
+ line('#4a2a18',12,()=>{xx.moveTo(cx-48,462);xx.lineTo(cx+48,448);xx.moveTo(cx-48,448);xx.lineTo(cx+48,462)});
+ oval(cx,392,58,50,shade(cx,392,58,'#e59a5b','#7d3b1c'));oval(cx,345,38,10,'#8a421f');
+ line('#fff6e0',4,()=>{xx.moveTo(cx-50,376);xx.quadraticCurveTo(cx,398,cx+50,376)});for(let i=-3;i<4;i++)disc(cx+i*13,401-i*i*.8,3,'#ffd56b');
+ for(let i=-3;i<4;i++)disc(cx+i*10,342+Math.sin(t/160+i)*4,9,'#fffaf0');
+ [-30,8,32].forEach((dx,i)=>oval(cx+dx,354+((t/28+i*23)%34),4,9,'#fffaf0'));
+ for(let i=0;i<9;i++){const k=(t/2400+i/9)%1;glow(cx+Math.sin(i*4+t/600)*26*k,335-k*130,14+k*30,'#ffffff',.5*(1-k))}}
+function heart(x,y,s,a,b){const g=xx.createRadialGradient(x-s*.4,y-s*.35,s*.08,x,y,s*1.3);g.addColorStop(0,a);g.addColorStop(1,b);xx.fillStyle=g;xx.beginPath();xx.moveTo(x,y+s*.9);xx.bezierCurveTo(x-s*1.5,y,x-s*.85,y-s*1.15,x,y-s*.4);xx.bezierCurveTo(x+s*.85,y-s*1.15,x+s*1.5,y,x,y+s*.9);xx.fill()}
+function valentine(t,W){const cx=W/2;sky('#1a0620','#5c0f3d','#c22f66');
+ snow.slice(0,22).forEach((f,i)=>glow(f.x*W,f.y*XH,14+f.r*9,i%2?'#ff7aa8':'#ffd1a1',.18+.14*Math.sin(t/700+f.p)));
+ for(let i=0;i<11;i++){const k=(t/(9000+i*500)+i*.37)%1,x=(i*.618%1)*W+Math.sin(t/900+i)*18,y=XH+40-k*(XH+100),s=13+i%4*5;
+  line('#ffffff66',1,()=>{xx.moveTo(x,y+s*.9);xx.quadraticCurveTo(x+Math.sin(t/300+i)*14,y+s+25,x,y+s+50)});heart(x,y,s,'#ffc2d4',['#e0263f','#ff3f86','#b5179e'][i%3])}
+ const beat=(t%1100)/1100,p=1+.11*Math.exp(-((beat-.1)**2)*300)+.08*Math.exp(-((beat-.32)**2)*300),s=Math.min(100,W*.26)*p;
+ glow(cx,235,s*2.3,'#ff4d7d',.65);heart(cx,235,s,'#ff9db5','#99002b');oval(cx-s*.45,235-s*.42,s*.22,s*.11,'#ffffff77',-.6);
+ petals(t,['#ff5d7d','#ffb3c6','#d90d4a'],60)}
+const HC=['#ff2d8b','#ffd000','#00c2ff','#3ddc54','#9b4dff','#ff6a00'];
+let pow=[],nextPow=0,powT=0;
+function holi(t,W){const dt=Math.min(Math.max(t-powT,0),50);powT=t;sky('#7ec8ff','#ffd9ec','#fff0c9');
+ glow(W*.5,90,190,'#ffffff',.9);
+ if(t>nextPow){nextPow=t+420;const x=W*(.12+Math.random()*.76),y=90+Math.random()*270,c=HC[Math.random()*6|0];for(let i=0;i<34;i++){const a=Math.random()*6.283,v=Math.random()*.14;pow.push({x,y,c,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.02,l:1,r:6+Math.random()*16})}}
+ pow=pow.filter(p=>p.l>0);for(const p of pow){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.975;p.vy=p.vy*.975+.00004*dt;p.l-=dt/2100;if(p.l<=0)continue;glow(p.x,p.y,p.r*(2.3-p.l),p.c,p.l*.75);disc(p.x+p.vx*190,p.y+p.vy*190,2.2,p.c,p.l)}
+ HC.forEach((c,i)=>{oval(W*(i+.5)/6,500,W/8,30,c);const x=W*(i+.5)/6,y=466;oval(x,y,W/17,24,shade(x,y,W/14,'#e8a066','#7d3b1c'));oval(x,y-21,W/22,7,c);glow(x,y-30,24,c,.6+.3*Math.sin(t/300+i))});
+ for(const s of[-1,1])for(let i=0;i<22;i++){const k=(t/1100+i/22)%1;disc(W/2+s*(W/2-k*W*.55),400-Math.sin(k*2.6)*170,4*(1-k)+1.5,s<0?'#ff2d8b':'#00a6ff',1-k*.6)}}
+function diya(x,y,t){glow(x,y-22,46,'#ffb020',.75);oval(x,y,24,11,'#9c4a1f');oval(x,y-4,22,6,'#d9813f');const h=20+Math.sin(t/110+x)*4;oval(x,y-8-h/2,6,h/2,'#ffb020',Math.sin(t/170+x)*.12);oval(x,y-6-h/3,3,h/3,'#fff3c4')}
+function ugadi(t,W){const cx=W/2;sky('#4a1d52','#d9633f','#ffc96b');
+ glow(cx,330,230,'#ffe9a8',.85);
+ for(let i=0;i<24;i++){const a=i*.262+t/9000;poly('#ffffff14',[cx,330,cx+Math.cos(a)*420,330+Math.sin(a)*420,cx+Math.cos(a+.1)*420,330+Math.sin(a+.1)*420])}
+ /* mango leaf toranam and marigolds */
+ line('#7a4b25',3,()=>{xx.moveTo(0,18);xx.quadraticCurveTo(cx,58,W,18)});
+ for(let i=0;i<=W/22;i++){const x=i*22,k=x/W,y=18+80*k*(1-k),a=Math.sin(t/700+i)*.14;oval(x+Math.sin(a)*-26,y+28,9,29,i%2?'#2f8f2f':'#1f6f24',a);line('#b7e06a',1,()=>{xx.moveTo(x,y);xx.lineTo(x-Math.sin(a)*52,y+54)});disc(x,y,9,i%2?'#ff9400':'#ffc400');disc(x,y,4,'#e06a00')}
+ xx.fillStyle='#6b2d1c';xx.fillRect(0,452,W,68);xx.fillStyle='#ffd56b';xx.fillRect(0,452,W,4);
+ /* kalasham */
+ for(let i=-3;i<4;i++)oval(cx+i*14,295+Math.abs(i)*7,11,36,i%2?'#2f8f2f':'#3fa83a',i*.3);
+ oval(cx,272,30,36,shade(cx,272,36,'#b98a55','#4f2d14'));poly('#4f2d14',[cx-7,240,cx,222,cx+7,240]);
+ oval(cx,388,70,60,shade(cx,388,70,'#ffe29a','#a8620f'));xx.fillStyle=shade(cx,325,45,'#ffe29a','#a8620f');xx.fillRect(cx-32,318,64,26);oval(cx,318,44,8,'#d99a2b');
+ line('#c4122f',6,()=>{xx.moveTo(cx-60,370);xx.quadraticCurveTo(cx,394,cx+60,370)});disc(cx,408,12,'#c4122f');disc(cx,408,5,'#fff3c4');
+ /* pachadi bowl, mangoes, lamps */
+ const bx=cx-Math.min(120,W*.31),mx=cx+Math.min(120,W*.31);oval(bx,430,38,24,shade(bx,430,38,'#d9813f','#6e2f12'));oval(bx,417,36,9,'#c9952f');for(let i=0;i<9;i++)disc(bx-24+i*6,416+Math.sin(i*2)*4,2.6,['#fff','#7a1f1f','#8fbf3a'][i%3]);
+ [[-14,428],[18,434],[2,410]].forEach(([dx,y])=>{oval(mx+dx,y,20,25,shade(mx+dx,y,25,'#fff27a','#4f9a24'),.5);oval(mx+dx+4,y-27,4,11,'#2f8f2f',.9)});
+ [.1,.3,.7,.9].forEach(k=>diya(W*k,488,t));
+ petals(t,['#fff6e8','#ffd56b','#ffe9f0'],55)}
+const WISH={x:['Merry Christmas','Happy holidays from the whole batch.'],n:['Happy New Year 2027','New year, same batch, brand new memes.'],...FEST};
+for(const m in WISH)$('#t'+m).onclick=()=>{mode=m;sparks=[];pow=[];nextPow=0;$('#wish').textContent=WISH[m][0];$('#wishp').textContent=WISH[m][1];for(const k in WISH)$('#t'+k).setAttribute('aria-pressed',k===m);if(still)xmas(performance.now())};
 function burst(x,y){const col=LIT[Math.random()*5|0];for(let i=0;i<90;i++){const a=Math.random()*6.283,v=.11*Math.sqrt(Math.random())+.01;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col})}}
 function fireworks(now,dt,W){if(now>nextFw&&!still){nextFw=now+(mode==='n'?320:900)+Math.random()*500;burst(W*(.1+Math.random()*.8),60+Math.random()*150)}
  xx.globalCompositeOperation='lighter';xx.lineWidth=1.6;sparks=sparks.filter(p=>p.l>0);
@@ -494,10 +558,12 @@ function santa(x,y,t){
  xx.restore();
 }
 function xmas(now){
- if(!onX)return;if(!still)xr=requestAnimationFrame(xmas);if(now-xl<31&&!still)return;const dt=Math.min(now-xl,60);xl=now;
- if(XW!==xc.clientWidth){XW=xc.clientWidth;const d=Math.min(devicePixelRatio||1,1.5);xc.width=XW*d;xc.height=XH*d;xx.setTransform(d,0,0,d,0,0)}
+ if(!onX)return;if(!still)xr=requestAnimationFrame(xmas);const dt=Math.min(now-xl,60);xl=now;
+ if(!still){xn++;if(dt>24)xs++;if(xn>=90){if(xs>30&&xd>1){xd=Math.max(1,xd-.35);XW=0}xn=xs=0}}
+ if(XW!==xc.clientWidth){XW=xc.clientWidth;const d=Math.min(devicePixelRatio||1,xd);xc.width=XW*d;xc.height=XH*d;xx.setTransform(d,0,0,d,0,0)}
  const W=XW,cx=W/2,g=xx.createLinearGradient(0,0,0,XH);g.addColorStop(0,'#050818');g.addColorStop(1,'#1b2b55');xx.fillStyle=g;xx.fillRect(0,0,W,XH);
  if(mode==='n'){newYear(now,dt,W);return}
+ const scene={p:sankranti,v:valentine,h:holi,u:ugadi}[mode];if(scene){scene(now,W);return}
  xx.globalCompositeOperation='lighter';[['#1cffb4',90],['#7a6bff',140]].forEach(([c,y],i)=>{xx.strokeStyle=c;xx.lineWidth=34;xx.globalAlpha=.09;xx.beginPath();for(let x=0;x<=W+20;x+=20)xx.lineTo(x,y+Math.sin(x/90+now/(1400+i*500))*28);xx.stroke()});xx.globalAlpha=1;xx.globalCompositeOperation='source-over';
  disc(W*.84,70,46,'#cfe0ff',.12);disc(W*.84,70,24,'#f4f7ff');
  fireworks(now,dt,W);
