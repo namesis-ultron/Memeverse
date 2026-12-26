@@ -103,7 +103,7 @@ body.lite .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:li
 @media(min-width:601px) and (max-width:1024px){.hero{gap:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:500px){.stack{max-width:230px}.hero{padding-block:20px}}
 </style>
-<div id="role" class="" hidden><form class="glass" id="login"><h2>Who’s entering?</h2><button type="button" class="primary" id="asView">I’m a viewer</button><label for="pw">Admin password<input id="pw" type="password" autocomplete="off"></label><button>Enter as admin</button><p id="pwmsg" role="alert" style="margin:0"></p></form></div>
+<div id="role" class="" hidden><form class="glass" id="login"><h2>Who’s entering?</h2><button type="button" class="primary" id="asView">I’m a viewer</button><label for="pw">Admin login<input id="em" type="email" placeholder="Admin email" aria-label="Admin email" autocomplete="username" autocapitalize="none" required><input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required></label><button>Enter as admin</button><p id="pwmsg" role="alert" style="margin:0"></p></form></div>
 <div id="intro"><canvas id="ic" aria-label="Memeverse intro"></canvas><div id="gate"><strong>Memeverse</strong><button class="primary" id="enter">Enter with sound</button></div><div class="row"><button id="skip">Skip intro</button></div></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <header>
@@ -457,7 +457,10 @@ function ask(){$('#role').hidden=false;$('#pw').value='';$('#pwmsg').textContent
 function enter(a){admin=a;chosen=true;editing=null;$('#role').hidden=true;$('#studio').hidden=$('#makeLink').hidden=!a;$('#update').hidden=true;feed()}
 $('#asView').onclick=()=>{sb?.auth.signOut();enter(false)};$('#switch').onclick=ask;
 $('#login').onsubmit=async e=>{e.preventDefault();
- if(sb){const{error}=await sb.auth.signInWithPassword({email:CFG.adminEmail,password:$('#pw').value});if(error)$('#pwmsg').textContent='Could not sign in. Check the password and try again.';else enter(true);return}const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#pw').value));
+ if(sb){const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim().toLowerCase(),password:$('#pw').value});
+  if(error){$("#pwmsg").textContent="Could not sign in. check the email and password.";return}
+  if((await sb.rpc('is_admin')).data!==true){await sb.auth.signOut();$('#pwmsg').textContent='This account is not an admin.';return}
+  enter(true);return}const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#pw').value));
  if([...new Uint8Array(d)].map(v=>v.toString(16).padStart(2,'0')).join('')==="ef5e29a95d3e533aa3ddbeabf37394b5780bd0671f26872eb51d8f3237090c77")enter(true);else $('#pwmsg').textContent='Wrong password. Try again, or enter as a viewer.'};
 
 arrange();if(still){box.hidden=true;ask()}requestAnimationFrame(frame);
